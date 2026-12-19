@@ -30,7 +30,10 @@ async function ensureLinuxDeps() {
 
     if (missing.length > 0) {
         console.log(`Installing missing packages: ${missing.join(", ")}`);
-        await $`sudo apt install -y ${missing}`;
+        // Refresh the index first: the runner image's index can name superseded,
+        // already-removed package versions, and the download then 404s.
+        await $`sudo apt-get update`;
+        await $`sudo apt-get install -y ${missing}`;
     }
 }
 
